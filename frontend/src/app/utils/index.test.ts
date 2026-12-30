@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Config } from "@/app/stores/config";
 import type { Heartbeat } from "@/app/stores/heartbeat";
 import { ejsCoresFixture } from "./ejsCores.fixtures";
@@ -259,6 +259,28 @@ describe("getSupportedEJSCores", () => {
 
   it("offers no core for a platform the map leaves out", () => {
     expect(getSupportedEJSCores("naomi", maps)).toEqual([]);
+  });
+});
+
+describe("isEJSEmulationSupported", () => {
+  // The module probes WebGL once, when it is first evaluated.
+  async function importWithWebGL(context: object | null) {
+    vi.resetModules();
+    vi.stubGlobal("WebGLRenderingContext", undefined);
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
+      context as RenderingContext | null,
+    );
+    return import("./index");
+  }
+
+  it("is supported when the browser returns a WebGL context", async () => {
+    const { isEJSEmulationSupported } = await importWithWebGL({});
+    expect(isEJSEmulationSupported("snes", makeHeartbeat())).toBe(true);
+  });
+
+  it("is unsupported when the browser has no WebGL", async () => {
+    const { isEJSEmulationSupported } = await importWithWebGL(null);
+    expect(isEJSEmulationSupported("snes", makeHeartbeat())).toBe(false);
   });
 });
 
