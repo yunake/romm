@@ -475,7 +475,7 @@ export function isEJSEmulationSupported(
   const slug = resolvePlatformSlug(platformSlug, config);
   return (
     getSupportedEJSCores(slug, heartbeat.EMULATION, config?.EJS_NETPLAY_ENABLED)
-      .length > 0 && gl instanceof WebGLRenderingContext
+      .length > 0 && Boolean(gl)
   );
 }
 
